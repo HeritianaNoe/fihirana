@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import '../models/hira.dart';
+import '../services/hira_service.dart';
+
+class HiraDetailScreen extends StatefulWidget {
+  final Hira hira;
+
+  const HiraDetailScreen({super.key, required this.hira});
+
+  @override
+  State<HiraDetailScreen> createState() => _HiraDetailScreenState();
+}
+
+class _HiraDetailScreenState extends State<HiraDetailScreen> {
+  double _fontSize = 16.0;
+  late bool _isFavorite;
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _isFavorite = widget.hira.isFavorite;
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleFavorite() async {
+    await HiraService.toggleFavorite(widget.hira);
+    setState(() {
+      _isFavorite = !_isFavorite;
+      widget.hira.isFavorite = _isFavorite;
+    });
+  }
+
+  void _copyLyrics() {
+    final text = '${widget.hira.title}\n\n${widget.hira.lyrics}';
+    Clipboard.setData(ClipboardData(text: text));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Nokopiana ny tononkira'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _shareLyrics() {
+    final text = '${widget.hira.title}\n\n${widget.hira.lyrics}';
+    Share.share(text, subject: widget.hira.title);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.hira.title,
+          style: const TextStyle(fontSize: 16),
+        ),
+        actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            tooltip: 'Safidy hafa',
+            onSelected: (value) {
+              switch (value) {
+                case 'favorite':
+                  _toggleFavorite();
+                  break;
+                case 'copy':
+                  _copyLyrics();
+                  break;
+                case 'share':
+                  _shareLyrics();
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'favorite',
+                child: Row(
+                  children: [
+                    Icon(
+                      _isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: _isFavorite ? Colors.redAccent : null,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(_isFavorite ? 'Esory amin\'ny tiana' : 'Hira tiana'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'copy',
+                child: Row(
+                  children: [
+                    Icon(Icons.copy),
+                    SizedBox(width: 12),
+                    Text('Kopia'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'share',
+                child: Row(
+                  children: [
+                    Icon(Icons.share),
+                    SizedBox(width: 12),
+                    Text('Partage'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Control size text
+          Container(
+            color: Theme.of(context).colorScheme.surface,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                const Text('Haben\'ny litera:'),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: () {
+                    setState(() {
+                      _fontSize = (_fontSize - 2).clamp(14.0, 32.0);
+                    });
+                  },
+                ),
+                Text(
+                  '${_fontSize.toInt()}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: () {
+                    setState(() {
+                      _fontSize = (_fontSize + 2).clamp(14.0, 32.0);
+                    });
+                  },
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+
+          // Tononkira sy Scrollbar mitsangana havanana
+          Expanded(
+            child: Scrollbar(
+              controller: _scrollController,
+              thumbVisibility: true, // Asehoy foana ny scrollbar
+              thickness: 6.0,
+              radius: const Radius.circular(10),
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(20, 20, 24, 20), // Asiana padding lehibe kely eo ankavanana ny text
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SelectableText(
+                    widget.hira.lyrics,
+                    style: TextStyle(
+                      fontSize: _fontSize,
+                      height: 1.65,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
