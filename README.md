@@ -50,7 +50,7 @@ Edit `assets/data/hira.json` and add objects following the existing format:
 }
 ```
 
-## Dependencies
+## Dependencies.
 
 - provider
 - shared_preferences
