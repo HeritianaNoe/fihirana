@@ -155,7 +155,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                               children: [
                                 CircleAvatar(
                                   radius: 28,
-                                  backgroundColor: color.withOpacity(0.15),
+                                  backgroundColor: color.withValues(alpha:0.15),
                                   child: Icon(
                                     icon,
                                     color: color,
@@ -223,14 +223,14 @@ class _CategorySongsScreenState extends State<CategorySongsScreen> {
     _scrollController.dispose();
     super.dispose();
   }
-
+/*
   Future<void> _toggleFavorite(Hira hira) async {
     await HiraService.toggleFavorite(hira);
     setState(() {
       hira.isFavorite = !hira.isFavorite;
     });
   }
-
+*/
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -4,6 +4,7 @@ import '../services/hira_service.dart';
 import 'category_screen.dart';
 import 'favorites_screen.dart';
 import 'hira_detail_screen.dart';
+import 'today_songs_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -42,9 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // Search
         final q = _searchCtrl.text.toLowerCase().trim();
         final matchesSearch = q.isEmpty ||
-            h.title.toLowerCase().contains(q) ||
-            h.lyrics.toLowerCase().contains(q) ||
-            h.category.toLowerCase().contains(q);
+            h.title.toLowerCase().contains(q);
 
         return matchesSearch;
       }).toList();
@@ -195,6 +194,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 _load();
               },
             ),
+            ListTile(
+              leading: Icon(
+                Icons.today,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text('Hira androany'),
+              onTap: () async {
+                Navigator.pop(context);
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TodaySongsScreen()),
+                );
+                _load();
+              },
+            ),
             const Divider(),
             ListTile(
               leading: Icon(
@@ -270,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? Theme.of(context)
                                 .colorScheme
                                 .primary
-                                .withOpacity(0.2)
+                                .withValues(alpha:0.2)
                             : Theme.of(context)
                                 .colorScheme
                                 .surfaceContainerHighest,

@@ -49,63 +49,77 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: Center(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Icon/Sary lehibe eo afovoany
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.menu_book_rounded,
-                  size: 90,
-                  color: primaryColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              
-              Text(
-                'Fihirana Katolika',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: primaryColor,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Teny fohy fanampiny
-              Text(
-                'Tononkira sy Fanehoana Dera',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade600,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-              const SizedBox(height: 48),
-
-              // Loading kely eo ambany
-              SizedBox(
-                width: 32,
-                height: 32,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  color: primaryColor,
-                ),
-              ),
+      body: Container(
+        // Fanaovana ny Radial Gradient background (Maintso/Loko voalohany mankany amin'ny fotsy/mainty)
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 0.8,
+            colors: [
+              primaryColor.withValues(alpha: isDarkMode ? 0.25 : 0.15),
+              Theme.of(context).colorScheme.surface,
             ],
+            stops: const [0.2, 1.0],
+          ),
+        ),
+        child: Center(
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Icon/Sary lehibe eo afovoany
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: primaryColor.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.menu_book_rounded,
+                    size: 90,
+                    color: primaryColor,
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Lohateny
+                Text(
+                  'Fihirana Katolika',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: primaryColor,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Teny fohy fanampiny
+                Text(
+                  'Tononkira sy Fanehoana Dera',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade600,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(height: 48),
+
+                // Loading kely eo ambany
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: primaryColor,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

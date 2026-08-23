@@ -49,9 +49,16 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
     );
   }
 
-  void _shareLyrics() {
+  void _shareLyrics() async {
     final text = '${widget.hira.title}\n\n${widget.hira.lyrics}';
-    Share.share(text, subject: widget.hira.title);
+
+    // Fomba vaovao tsy misy fampitandremana (deprecated)
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        subject: widget.hira.title,
+      ),
+    );
   }
 
   @override
@@ -164,7 +171,8 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
               radius: const Radius.circular(10),
               child: SingleChildScrollView(
                 controller: _scrollController,
-                padding: const EdgeInsets.fromLTRB(20, 20, 24, 20), // Asiana padding lehibe kely eo ankavanana ny text
+                padding: const EdgeInsets.fromLTRB(20, 20, 24,
+                    20), // Asiana padding lehibe kely eo ankavanana ny text
                 child: SizedBox(
                   width: double.infinity,
                   child: SelectableText(
