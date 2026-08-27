@@ -6,6 +6,15 @@ class AppTheme {
   static const Color gold = Color(0xFFC9A227);
   static const Color softBg = Color(0xFFF8F5F9);
 
+  // Splash screen gradient palette: fotsy (white) -> mavokely (orange) -> voloparasy (purple)
+  static const Color splashOrange = Color(0xFFFF8A50);
+  static const Color splashPurple = Color(0xFF6B2D5B);
+  static const List<Color> splashGradientColors = [
+    Colors.white,
+    splashOrange,
+    splashPurple,
+  ];
+
   static ThemeData light() {
     return ThemeData(
       useMaterial3: true,

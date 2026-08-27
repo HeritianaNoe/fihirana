@@ -37,8 +37,8 @@ class _SelectHiraScreenState extends State<SelectHiraScreen> {
       _filtered = widget.allHira
           .where((h) =>
               q.isEmpty ||
-              h.title.toLowerCase().contains(q) ||
-              h.category.toLowerCase().contains(q))
+              h.lohateny.toLowerCase().contains(q) ||
+              h.sokajy.toLowerCase().contains(q))
           .toList();
     });
   }
@@ -174,14 +174,14 @@ class _SelectHiraScreenState extends State<SelectHiraScreen> {
                         value: selected,
                         onChanged: (_) => _toggle(hira.id),
                         title: Text(
-                          hira.title,
+                          hira.lohateny,
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
                         ),
                         subtitle: Text(
-                          hira.category,
+                          hira.sokajy,
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 12,

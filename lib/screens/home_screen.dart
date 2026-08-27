@@ -17,7 +17,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Hira> _allHira = [];
   List<Hira> _filtered = [];
   bool _isLoading = true;
-  bool _sortAlphabetically = false;
+  /// 0 = tsy voalahatra, 1 = A→Z, 2 = Z→A
+  int _sortMode = 0;
   final TextEditingController _searchCtrl = TextEditingController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -43,15 +44,21 @@ class _HomeScreenState extends State<HomeScreen> {
         // Search
         final q = _searchCtrl.text.toLowerCase().trim();
         final matchesSearch = q.isEmpty ||
-            h.title.toLowerCase().contains(q);
+            h.lohateny.toLowerCase().contains(q);
 
         return matchesSearch;
       }).toList();
 
-      // Alaogana araka ny abidia (A-Z)
-      if (_sortAlphabetically) {
+      // Alaogana araka ny abidia
+      if (_sortMode == 1) {
+        // A → Z
         _filtered.sort(
-          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+          (a, b) => a.lohateny.toLowerCase().compareTo(b.lohateny.toLowerCase()),
+        );
+      } else if (_sortMode == 2) {
+        // Z → A
+        _filtered.sort(
+          (a, b) => b.lohateny.toLowerCase().compareTo(a.lohateny.toLowerCase()),
         );
       }
     });
@@ -156,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Fihirana Katolika',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 20,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -205,6 +212,68 @@ class _HomeScreenState extends State<HomeScreen> {
                 await Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const TodaySongsScreen()),
+                );
+                _load();
+              },
+            ),
+            const Divider(),
+            // --- Hira araka ny boky ---
+            ListTile(
+              leading: Icon(
+                Icons.menu_book,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text('Fihirana Hasina'),
+              onTap: () async {
+                Navigator.pop(context);
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const BookSongsScreen(
+                      bookName: 'Hasina',
+                      title: 'Fihirana Hasina',
+                    ),
+                  ),
+                );
+                _load();
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.auto_stories,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text('Fihirana Dera'),
+              onTap: () async {
+                Navigator.pop(context);
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const BookSongsScreen(
+                      bookName: 'Dera',
+                      title: 'Fihirana Dera',
+                    ),
+                  ),
+                );
+                _load();
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.library_books,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text('Fihirana Vaovao'),
+              onTap: () async {
+                Navigator.pop(context);
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const BookSongsScreen(
+                      bookName: 'Vaovao',
+                      title: 'Fihirana Vaovao',
+                    ),
+                  ),
                 );
                 _load();
               },
@@ -278,29 +347,41 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: 8),
 
-                      // Icon Alaogana Abidia A-Z (ao anaty boribory)
+                      // Icon Alaogana Abidia: none → A-Z → Z-A
                       Material(
-                        color: _sortAlphabetically
+                        color: _sortMode != 0
                             ? Theme.of(context)
                                 .colorScheme
                                 .primary
-                                .withValues(alpha:0.2)
+                                .withValues(alpha: 0.2)
                             : Theme.of(context)
                                 .colorScheme
                                 .surfaceContainerHighest,
                         shape: const CircleBorder(),
                         clipBehavior: Clip.antiAlias,
                         child: IconButton(
-                          icon: Icon(
-                            Icons.sort_by_alpha,
-                            color: _sortAlphabetically
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey.shade700,
-                          ),
-                          tooltip: 'Alahatra araka ny abidia (A-Z)',
+                          icon: _sortMode == 0
+                              ? Icon(
+                                  Icons.sort_by_alpha,
+                                  color: Colors.grey.shade700,
+                                )
+                              : Text(
+                                  _sortMode == 1 ? 'A-Z' : 'Z-A',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                          tooltip: _sortMode == 0
+                              ? 'Alahatra A → Z'
+                              : _sortMode == 1
+                                  ? 'Alahatra Z → A'
+                                  : 'Ajanony ny alahatra',
                           onPressed: () {
-                            setState(() =>
-                                _sortAlphabetically = !_sortAlphabetically);
+                            setState(() {
+                              _sortMode = (_sortMode + 1) % 3;
+                            });
                             _applyFilters();
                           },
                         ),
@@ -361,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                                 title: Text(
-                                  hira.title,
+                                  hira.lohateny,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
@@ -370,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 subtitle: Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text(
-                                    hira.category,
+                                    "${hira.sokajy} . ${hira.pejy}",
                                     style: TextStyle(
                                       color: Colors.grey.shade600,
                                       fontSize: 12,

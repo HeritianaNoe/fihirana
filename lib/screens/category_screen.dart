@@ -37,7 +37,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   List<String> get _categories {
-    final cats = _allHira.map((h) => h.category).toSet().toList();
+    final cats = _allHira.map((h) => h.sokajy).toSet().toList();
     cats.sort();
     return cats;
   }
@@ -123,7 +123,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     itemBuilder: (context, index) {
                       final category = _categories[index];
                       final count = _allHira
-                          .where((h) => h.category == category)
+                          .where((h) => h.sokajy == category)
                           .length;
                       final icon = _getCategoryIcon(category);
                       final color = _getCategoryColor(category);
@@ -142,7 +142,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                                 builder: (_) => CategorySongsScreen(
                                   category: category,
                                   songs: _allHira
-                                      .where((h) => h.category == category)
+                                      .where((h) => h.sokajy == category)
                                       .toList(),
                                 ),
                               ),
@@ -260,7 +260,7 @@ class _CategorySongsScreenState extends State<CategorySongsScreen> {
                   ),
                 ),
                 title: Text(
-                  hira.title,
+                  hira.lohateny,
                   style: const TextStyle(fontWeight: FontWeight.w600,
                     fontSize: 14,
                     ),
@@ -280,6 +280,208 @@ class _CategorySongsScreenState extends State<CategorySongsScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+
+/// Ecran mampiseho ny lisitry ny hira araka ny boky (Hasina / Dera / Vaovao)
+class BookSongsScreen extends StatefulWidget {
+  final String bookName; // 'Hasina' | 'Dera' | 'Vaovao'
+  final String title; // 'Hira Hasina' sns.
+
+  const BookSongsScreen({
+    super.key,
+    required this.bookName,
+    required this.title,
+  });
+
+  @override
+  State<BookSongsScreen> createState() => _BookSongsScreenState();
+}
+
+class _BookSongsScreenState extends State<BookSongsScreen> {
+  List<Hira> _allBookSongs = [];
+  List<Hira> _songs = [];
+  bool _isLoading = true;
+  final ScrollController _scrollController = ScrollController();
+  final TextEditingController _pageCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _pageCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _isLoading = true);
+    final all = await HiraService.loadHira();
+    final filtered = all
+        .where((h) => h.pejy.containsKey(widget.bookName))
+        .toList();
+    // Alahatra araka ny laharan'ny pejy
+    filtered.sort((a, b) {
+      final pa = a.pejy[widget.bookName] ?? 0;
+      final pb = b.pejy[widget.bookName] ?? 0;
+      return pa.compareTo(pb);
+    });
+    setState(() {
+      _allBookSongs = filtered;
+      _isLoading = false;
+    });
+    _applyPageFilter();
+  }
+
+  void _applyPageFilter() {
+    final q = _pageCtrl.text.trim();
+    setState(() {
+      if (q.isEmpty) {
+        _songs = List.from(_allBookSongs);
+      } else {
+        final pageNum = int.tryParse(q);
+        if (pageNum != null) {
+          _songs = _allBookSongs
+              .where((h) => h.pejy[widget.bookName] == pageNum)
+              .toList();
+        } else {
+          // Raha tsy numéro dia tsy misy valiny
+          _songs = [];
+        }
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                // Filter par numéro de page
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                  child: TextField(
+                    controller: _pageCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      hintText: 'Laharana pejy (ohatra: 123)',
+                      prefixIcon: const Icon(Icons.numbers),
+                      suffixIcon: _pageCtrl.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _pageCtrl.clear();
+                                _applyPageFilter();
+                              },
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 16,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onChanged: (_) => _applyPageFilter(),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${_songs.length} hira',
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _songs.isEmpty
+                      ? Center(
+                          child: Text(
+                            _pageCtrl.text.trim().isEmpty
+                                ? 'Tsy misy hira hita amin\'ity boky ity'
+                                : 'Tsy misy hira amin\'ny pejy ${_pageCtrl.text.trim()}',
+                            style: TextStyle(color: Colors.grey.shade600),
+                          ),
+                        )
+                      : Scrollbar(
+                          controller: _scrollController,
+                          thumbVisibility: true,
+                          thickness: 6.0,
+                          radius: const Radius.circular(10),
+                          child: ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.only(
+                                right: 6, top: 6, bottom: 6),
+                            itemCount: _songs.length,
+                            itemBuilder: (context, index) {
+                              final hira = _songs[index];
+                              final page = hira.pejy[widget.bookName];
+                              return Card(
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                    child: Text(
+                                      '${page ?? ''}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  title: Text(
+                                    hira.lohateny,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    hira.sokajy,
+                                    style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  onTap: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            HiraDetailScreen(hira: hira),
+                                      ),
+                                    );
+                                    setState(() {});
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                ),
+              ],
+            ),
     );
   }
 }

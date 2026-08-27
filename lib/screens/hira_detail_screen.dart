@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import '../models/hira.dart';
 import '../services/hira_service.dart';
 
@@ -14,7 +15,7 @@ class HiraDetailScreen extends StatefulWidget {
 }
 
 class _HiraDetailScreenState extends State<HiraDetailScreen> {
-  double _fontSize = 16.0;
+  double _fontSize = 14.0;
   late bool _isFavorite;
   final ScrollController _scrollController = ScrollController();
 
@@ -38,8 +39,11 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
     });
   }
 
+  // Manala ny marika Markdown (**) mba ho tononkira madio no kopiaina/zaraina
+  String get _plainLyrics => widget.hira.andininy.replaceAll('**', '');
+
   void _copyLyrics() {
-    final text = '${widget.hira.title}\n\n${widget.hira.lyrics}';
+    final text = '${widget.hira.lohateny}\n\n$_plainLyrics';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -50,13 +54,13 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
   }
 
   void _shareLyrics() async {
-    final text = '${widget.hira.title}\n\n${widget.hira.lyrics}';
+    final text = '${widget.hira.lohateny}\n\n$_plainLyrics';
 
     // Fomba vaovao tsy misy fampitandremana (deprecated)
     await SharePlus.instance.share(
       ShareParams(
         text: text,
-        subject: widget.hira.title,
+        subject: widget.hira.lohateny,
       ),
     );
   }
@@ -66,7 +70,7 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.hira.title,
+          widget.hira.lohateny,
           style: const TextStyle(fontSize: 16),
         ),
         actions: [
@@ -175,12 +179,25 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
                     20), // Asiana padding lehibe kely eo ankavanana ny text
                 child: SizedBox(
                   width: double.infinity,
-                  child: SelectableText(
-                    widget.hira.lyrics,
-                    style: TextStyle(
-                      fontSize: _fontSize,
-                      height: 1.65,
-                      letterSpacing: 0.2,
+                  child: MarkdownBody(
+                    data: widget.hira.andininy,
+                    selectable: true,
+                    softLineBreak: true,
+                    styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))
+                        .copyWith(
+                      p: TextStyle(
+                        fontSize: _fontSize,
+                        height: 1.46,
+                        letterSpacing: 0.2,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                      ),
+                      strong: TextStyle(
+                        fontSize: _fontSize,
+                        height: 1.46,
+                        letterSpacing: 0.2,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
                 ),

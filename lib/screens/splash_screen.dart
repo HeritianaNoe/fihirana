@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'home_screen.dart';
+import '../theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -48,21 +49,17 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       body: Container(
-        // Fanaovana ny Radial Gradient background (Maintso/Loko voalohany mankany amin'ny fotsy/mainty)
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.center,
-            radius: 0.8,
-            colors: [
-              primaryColor.withValues(alpha: isDarkMode ? 0.25 : 0.15),
-              Theme.of(context).colorScheme.surface,
-            ],
-            stops: const [0.2, 1.0],
+        width: double.infinity,
+        height: double.infinity,
+        // Linear Gradient tsara tarehy: fotsy -> mavokely -> voloparasy
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: AppTheme.splashGradientColors,
+            stops: [0.0, 0.55, 1.0],
           ),
         ),
         child: Center(
@@ -75,25 +72,43 @@ class _SplashScreenState extends State<SplashScreen>
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: primaryColor.withValues(alpha: 0.15),
+                    color: Colors.white.withValues(alpha: 0.22),
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.splashPurple.withValues(alpha: 0.35),
+                        blurRadius: 24,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.menu_book_rounded,
                     size: 90,
-                    color: primaryColor,
+                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 24),
 
                 // Lohateny
                 Text(
-                  'Fihirana Katolika',
+                  'FIHIRANA KATOLIKA',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: primaryColor,
+                    color: Colors.white,
                     letterSpacing: 1.2,
+                    shadows: [
+                      Shadow(
+                        color: AppTheme.splashPurple.withValues(alpha: 0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -103,7 +118,7 @@ class _SplashScreenState extends State<SplashScreen>
                   'Tononkira sy Fanehoana Dera',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey.shade600,
+                    color: Colors.white.withValues(alpha: 0.9),
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -115,7 +130,9 @@ class _SplashScreenState extends State<SplashScreen>
                   height: 32,
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    color: primaryColor,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Colors.white.withValues(alpha: 0.9),
+                    ),
                   ),
                 ),
               ],

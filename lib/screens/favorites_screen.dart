@@ -95,7 +95,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             ),
                           ),
                           title: Text(
-                            hira.title,
+                            hira.lohateny,
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -104,7 +104,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              hira.category,
+                              hira.sokajy,
                               style: TextStyle(
                                 color: Colors.grey.shade600,
                                 fontSize: 12,
