@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../models/hira.dart';
 import '../services/hira_service.dart';
 import 'category_screen.dart';
@@ -14,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  String _appVersion = '1.0.0';
   List<Hira> _allHira = [];
   List<Hira> _filtered = [];
   bool _isLoading = true;
@@ -31,11 +33,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _load() async {
     setState(() => _isLoading = true);
     final data = await HiraService.loadHira();
+    final version = await getAppVersion();
     setState(() {
       _allHira = data;
       _isLoading = false;
+      _appVersion = version;
     });
     _applyFilters();
+  }
+
+  // Azonao atao ao amin'ny initState na ao anatin'ny FutureBuilder
+  Future<String> getAppVersion() async {
+    final packageInfo = await PackageInfo.fromPlatform();
+
+    // packageInfo.version -> "1.6.9"
+    // packageInfo.buildNumber -> "1"
+    return packageInfo.version;
   }
 
   void _applyFilters() {
@@ -95,9 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Dikan-teny: 1.0.0',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Text(
+                'Dikan-teny: $_appVersion',
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
               const Text(
