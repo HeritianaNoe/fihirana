@@ -297,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Icons.info_outline,
                 color: Theme.of(context).colorScheme.primary,
               ),
-              title: const Text('Mombamomba ny app'),
+              title: const Text('Momba ny app'),
               onTap: () {
                 Navigator.pop(context);
                 _showAboutDialog();

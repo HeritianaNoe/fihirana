@@ -15,12 +15,13 @@ void main() async {
     await windowManager.ensureInitialized();
 
     WindowOptions windowOptions = const WindowOptions(
-      size: Size(440, 670),          
-      minimumSize: Size(450, 670),     
+      size: Size(600, 680),          
+      minimumSize: Size(600, 680),     
       center: true,                 
       backgroundColor: Colors.transparent,
       skipTaskbar: false,
       titleBarStyle: TitleBarStyle.normal,
+      title: "Fihirana",
     );
     
     windowManager.waitUntilReadyToShow(windowOptions, () async {
