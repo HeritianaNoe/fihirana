@@ -2,14 +2,23 @@ import '../database/database_helper.dart';
 import '../models/hira.dart';
 
 /// Service mikarakara ny famakiana sy fanovana ny angon-drakitry ny hira,
-/// izay tahirizina ao anaty database SQLite (teo aloha dia rakitra
-/// assets/data/hira.json no novakiana mivantana + SharedPreferences ho
-/// an'ny hira tiana; ankehitriny dia ny database iray ihany no loharanom-baovao).
+/// izay tahirizina ao anaty database SQLite.
+///
+/// Misy cache ao anaty fahatsiarovana (memory) mba tsy hiverina hamaky
+/// sy hanala (decrypt) ny hira rehetra isaky ny miditra na miverina
+/// amin'ny lisitra. Izany no mahatonga ny app haingana kokoa.
 class HiraService {
-  /// Alaina avokoa ireo hira rehetra ao amin'ny database, miaraka amin'ny
-  /// pejin-tsirairay isaky ny boky (Hasina / Dera / Vaovao) sy ny sata
-  /// "tiana" (favorite).
-  static Future<List<Hira>> loadHira() async {
+  static List<Hira>? _cache;
+
+  /// Mamerina ny lisitra efa voatahiry (cache). Raha mbola tsy misy dia
+  /// mamaky ny database indray mandeha ary manala (decrypt) ny saha
+  /// ilaina amin'ny lisitra (lohateny + sokajy). Ny tononkira (andininy)
+  /// dia alaina lazy (rehefa ilaina ihany).
+  static Future<List<Hira>> loadHira({bool forceReload = false}) async {
+    if (_cache != null && !forceReload) {
+      return _cache!;
+    }
+
     final db = await DatabaseHelper.instance.database;
 
     final hiraRows = await db.query('hira', orderBy: 'id ASC');
@@ -24,12 +33,15 @@ class HiraService {
       pejyByHiraId.putIfAbsent(hiraId, () => {})[boky] = pejy;
     }
 
-    return hiraRows.map((row) => Hira.fromMap(row, pejyByHiraId)).toList();
+    _cache = hiraRows
+        .map((row) => Hira.fromMap(row, pejyByHiraId))
+        .toList(growable: false);
+
+    return _cache!;
   }
 
-  /// Mamadika ny satan'ny hira iray ho "tiana" na tsia, ao amin'ny database.
-  /// Toy ny teo aloha, ny mpiantsehatra (screen) no mamadika ny
-  /// `hira.isFavorite` eo an-toerana aorian'ny fiantsoana ity method ity.
+  /// Mamadika ny satan'ny hira iray ho "tiana" na tsia, ao amin'ny database
+  /// sy ao amin'ny cache.
   static Future<void> toggleFavorite(Hira hira) async {
     final db = await DatabaseHelper.instance.database;
     final newValue = hira.isFavorite ? 0 : 1;
@@ -39,16 +51,21 @@ class HiraService {
       where: 'id = ?',
       whereArgs: [hira.id],
     );
+    // Havaozina ny cache eo an-toerana (tsy mila reload feno)
+    hira.isFavorite = !hira.isFavorite;
   }
 
   /// Alaina ny id-n'ireo hira voamarika ho "tiana".
   static Future<List<String>> getFavoriteIds() async {
-    final db = await DatabaseHelper.instance.database;
-    final rows = await db.query(
-      'hira',
-      columns: ['id'],
-      where: 'is_favorite = 1',
-    );
-    return rows.map((row) => (row['id'] as int).toString()).toList();
+    final list = await loadHira();
+    return list
+        .where((h) => h.isFavorite)
+        .map((h) => h.id.toString())
+        .toList();
+  }
+
+  /// Manala ny cache (mampiasa raha ilaina force reload).
+  static void clearCache() {
+    _cache = null;
   }
 }

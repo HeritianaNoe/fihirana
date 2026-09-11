@@ -28,8 +28,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+    // Asehoy loading raha mbola tsy misy data ihany
+    if (_allHira.isEmpty) {
+      setState(() => _isLoading = true);
+    }
     final data = await HiraService.loadHira();
+    if (!mounted) return;
     setState(() {
       _allHira = data;
       _isLoading = false;
@@ -321,7 +325,9 @@ class _BookSongsScreenState extends State<BookSongsScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _isLoading = true);
+    if (_allBookSongs.isEmpty) {
+      setState(() => _isLoading = true);
+    }
     final all = await HiraService.loadHira();
     final filtered = all
         .where((h) => h.pejy.containsKey(widget.bookName))
@@ -332,6 +338,7 @@ class _BookSongsScreenState extends State<BookSongsScreen> {
       final pb = b.pejy[widget.bookName] ?? 0;
       return pa.compareTo(pb);
     });
+    if (!mounted) return;
     setState(() {
       _allBookSongs = filtered;
       _isLoading = false;

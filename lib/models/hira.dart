@@ -6,7 +6,14 @@ class Hira {
   final String lohateny;
   final String sokajy;
   final Map<String, int> pejy;
-  final String andininy;
+
+  /// Tononkira voahodina (encrypted) avy amin'ny DB.
+  /// Tsy alamina raha tsy ilaina (lazy decrypt) mba hahafana ny lisitra.
+  final String _encryptedAndininy;
+
+  /// Cache ny tononkira efa voala (decrypted).
+  String? _andininyCache;
+
   bool isFavorite;
 
   Hira({
@@ -14,17 +21,24 @@ class Hira {
     required this.lohateny,
     required this.sokajy,
     required this.pejy,
-    required this.andininy,
+    required String encryptedAndininy,
     this.isFavorite = false,
-  });
+  }) : _encryptedAndininy = encryptedAndininy;
+
+  /// Tononkira (andininy) – alamina (decrypt) indray mandeha ihany
+  /// ary voatahiry ao anaty cache.
+  String get andininy {
+    _andininyCache ??=
+        Caesar.decrypt(_encryptedAndininy, AppConstants.caesarKey);
+    return _andininyCache!;
+  }
 
   /// Mamorona Hira avy amin'ny andalana (row) ao amin'ny tabilao "hira" +
-  /// ny "pejyByHiraId" (id -> {boky: pejy}) nalaina tao amin'ny tabilao
-  /// "hira_pejy" ao amin'ny database SQLite.
+  /// ny "pejyByHiraId".
   ///
-  /// Ny saha `lohateny`, `sokajy` ary `andininy` dia voahodina (encrypted)
-  /// ao anaty database, ka alefa amin'ny [Caesar.decrypt] alohan'ny
-  /// fampiasana azy.
+  /// Ny saha `lohateny` sy `sokajy` dia alamina (decrypt) avy hatrany
+  /// (ilaina amin'ny lisitra). Ny `andininy` dia tazonina encrypted
+  /// ary alamina lazy fotsiny.
   factory Hira.fromMap(
     Map<String, Object?> map,
     Map<int, Map<String, int>> pejyByHiraId,
@@ -37,16 +51,12 @@ class Hira {
       id: id,
       lohateny: Caesar.decrypt(map['lohateny'] as String? ?? '', key),
       sokajy: decryptedSokajy.isEmpty ? 'Tsy voasokajy' : decryptedSokajy,
-      andininy: Caesar.decrypt(map['andininy'] as String? ?? '', key),
+      encryptedAndininy: map['andininy'] as String? ?? '',
       pejy: pejyByHiraId[id] ?? const {},
       isFavorite: (map['is_favorite'] as int? ?? 0) == 1,
     );
   }
 
-  /// Ny sasin-drakitra ho an'ny tabilao "hira" (tsy misy ny "pejy", satria
-  /// tabilao "hira_pejy" manokana no mitahiry azy io).
-  /// Tandremo: ity dia mamerina ny sanda efa voadika (plaintext).
-  /// Raha te-hanoratra indray ao anaty DB dia mila encrypt aloha.
   Map<String, Object?> toMap() => {
         'id': id,
         'lohateny': lohateny,
@@ -62,7 +72,8 @@ class Hira {
       sokajy: json['sokajy'] as String? ?? 'Tsy voasokajy',
       pejy: (json['pejy'] as Map<String, dynamic>? ?? {})
           .map((key, value) => MapEntry(key, value as int)),
-      andininy: json['andininy'] as String,
+      encryptedAndininy: json['andininy'] as String? ?? '',
+      isFavorite: json['is_favorite'] as bool? ?? false,
     );
   }
 
@@ -80,8 +91,8 @@ class Hira {
       lohateny: lohateny,
       sokajy: sokajy,
       pejy: pejy,
-      andininy: andininy,
+      encryptedAndininy: _encryptedAndininy,
       isFavorite: isFavorite ?? this.isFavorite,
-    );
+    ).._andininyCache = _andininyCache;
   }
 }

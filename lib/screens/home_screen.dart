@@ -30,10 +30,15 @@ class _HomeScreenState extends State<HomeScreen> {
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() => _isLoading = true);
+  Future<void> _load({bool showLoading = true}) async {
+    // Tsy aseho ny loading raha efa misy data (miverina avy amin'ny
+    // pejy hafa) – mba tsy hahatsapa mihisatra ny lisitra.
+    if (showLoading && _allHira.isEmpty) {
+      setState(() => _isLoading = true);
+    }
     final data = await HiraService.loadHira();
     final version = await getAppVersion();
+    if (!mounted) return;
     setState(() {
       _allHira = data;
       _isLoading = false;
@@ -78,10 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _toggleFavorite(Hira hira) async {
+    // HiraService.toggleFavorite efa manova hira.isFavorite
     await HiraService.toggleFavorite(hira);
-    setState(() {
-      hira.isFavorite = !hira.isFavorite;
-    });
+    setState(() {});
     _applyFilters();
   }
 
@@ -196,7 +200,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(builder: (_) => const CategoryScreen()),
                 );
-                _load();
+                // Cache efa misy → tsy mila loading, fa havaozina ny sata tiana
+                _load(showLoading: false);
               },
             ),
             ListTile(
@@ -211,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(builder: (_) => const FavoritesScreen()),
                 );
-                _load();
+                _load(showLoading: false);
               },
             ),
             ListTile(
@@ -226,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(builder: (_) => const TodaySongsScreen()),
                 );
-                _load();
+                _load(showLoading: false);
               },
             ),
             const Divider(),
@@ -248,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 );
-                _load();
+                _load(showLoading: false);
               },
             ),
             ListTile(
@@ -268,7 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 );
-                _load();
+                _load(showLoading: false);
               },
             ),
             ListTile(
@@ -288,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 );
-                _load();
+                _load(showLoading: false);
               },
             ),
             const Divider(),
@@ -489,7 +494,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                           HiraDetailScreen(hira: hira),
                                     ),
                                   );
-                                  _load();
+                                  // Cache efa misy + isFavorite efa voahavao
+                                  // ao amin'ny object → tsy mila reload feno
+                                  _applyFilters();
                                 },
                               ),
                             );

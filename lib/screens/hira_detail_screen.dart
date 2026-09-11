@@ -32,10 +32,10 @@ class _HiraDetailScreenState extends State<HiraDetailScreen> {
   }
 
   Future<void> _toggleFavorite() async {
+    // HiraService.toggleFavorite efa manova widget.hira.isFavorite
     await HiraService.toggleFavorite(widget.hira);
     setState(() {
-      _isFavorite = !_isFavorite;
-      widget.hira.isFavorite = _isFavorite;
+      _isFavorite = widget.hira.isFavorite;
     });
   }
 

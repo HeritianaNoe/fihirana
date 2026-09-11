@@ -38,6 +38,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   }
 
   Future<void> _toggleFavorite(Hira hira) async {
+    // HiraService.toggleFavorite efa manova hira.isFavorite
     await HiraService.toggleFavorite(hira);
     setState(() {
       _favorites.removeWhere((h) => h.id == hira.id);
