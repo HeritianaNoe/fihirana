@@ -43,6 +43,7 @@ flutter:
   assets:
     - assets/data/hira.db
     - assets/fonts/
+    - assets/images/
 
   fonts:
     - family: Roboto

@@ -50,19 +50,30 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        // Linear Gradient tsara tarehy: fotsy -> mavokely -> voloparasy
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: AppTheme.splashGradientColors,
-            stops: [0.0, 0.55, 1.0],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Sary fond (background image)
+          Image.asset(
+            'assets/images/al.jpg',
+            fit: BoxFit.cover,
           ),
-        ),
-        child: Center(
+          // Fisarahana malefaka eo ambonin'ny sary mba ho mazava tsara ny soratra
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppTheme.splashPurple.withValues(alpha: 0.55),
+                  AppTheme.splashPurple.withValues(alpha: 0.75),
+                  Colors.black.withValues(alpha: 0.75),
+                ],
+                stops: const [0.0, 0.55, 1.0],
+              ),
+            ),
+          ),
+          Center(
           child: FadeTransition(
             opacity: _fadeAnimation,
             child: Column(
@@ -70,7 +81,7 @@ class _SplashScreenState extends State<SplashScreen>
               children: [
                 // Icon/Sary lehibe eo afovoany
                 Container(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.22),
                     shape: BoxShape.circle,
@@ -86,10 +97,13 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.menu_book_rounded,
-                    size: 90,
-                    color: Colors.white,
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/images/ic_launcher.png',
+                      width: 100,
+                      height: 100,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -138,7 +152,8 @@ class _SplashScreenState extends State<SplashScreen>
               ],
             ),
           ),
-        ),
+          ),
+        ],
       ),
     );
   }
