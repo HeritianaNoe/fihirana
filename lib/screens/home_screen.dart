@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/hira.dart';
 import '../services/hira_service.dart';
 import 'category_screen.dart';
@@ -87,6 +88,17 @@ class _HomeScreenState extends State<HomeScreen> {
     await HiraService.toggleFavorite(hira);
     setState(() {});
     _applyFilters();
+  }
+
+  // Manokatra ny tranokalan'ny LakaBe ao amin'ny browser ivelany
+  Future<void> _openLakaBe() async {
+    final uri = Uri.parse('https://lakabe.vercel.app/');
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tsy afaka nanokatra ny lien.')),
+      );
+    }
   }
 
   // Dialog mampiseho ny mombamomba ny fampiharana (About Dialog)
@@ -294,6 +306,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 );
                 _load(showLoading: false);
+              },
+            ),
+            const Divider(),
+            ListTile(
+              leading: Icon(
+                Icons.storefront_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text('Vokatra LakaBe'),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () {
+                Navigator.pop(context);
+                _openLakaBe();
               },
             ),
             const Divider(),

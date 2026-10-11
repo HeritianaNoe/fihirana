@@ -15,8 +15,8 @@ void main() async {
     await windowManager.ensureInitialized();
 
     WindowOptions windowOptions = const WindowOptions(
-      size: Size(600, 680),          
-      minimumSize: Size(600, 680),     
+      size: Size(500, 660),          
+      minimumSize: Size(500, 660),     
       center: true,                 
       backgroundColor: Colors.transparent,
       skipTaskbar: false,
