@@ -130,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 10),
               const Text(
-                'Fampiharana ahitana ireo tononkira fihirana katolika malagasy.',
+                'Fampiharana ahitana ireo tononkira fihirana katolika malagasy. Ho an\'Andriamanitra irery ny voninahitra',
               ),
               const Divider(height: 24),
               Row(

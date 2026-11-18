@@ -1,5 +1,3 @@
-import 'app_constants.dart';
-
 /// Kilasy famahana (decrypt) ny lahatsoratra voahodina ao anaty
 /// `hira.db`. Ity no fomba (algorithm) TENA NAMPIASAINA hanafenana
 /// ny angona — noraisina avy amin'ny app niaviana (Java/Kotlin,

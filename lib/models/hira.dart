@@ -44,7 +44,7 @@ class Hira {
     Map<int, Map<String, int>> pejyByHiraId,
   ) {
     final id = map['id'] as int;
-    final key = AppConstants.caesarKey;
+    const key = AppConstants.caesarKey;
     final decryptedSokajy =
         Caesar.decrypt(map['sokajy'] as String? ?? '', key);
     return Hira(
