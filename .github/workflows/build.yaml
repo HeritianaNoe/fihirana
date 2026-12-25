@@ -20,6 +20,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
+          cache: 'gradle'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -27,37 +28,90 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Cache Gradle & Pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: gradle-pub-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/pubspec.lock') }}
+          restore-keys: |
+            gradle-pub-${{ runner.os }}-
+
+      - name: Validate Android signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEYSTORE_ALIAS" ]; then
+            echo "Hadisoana: Misy secret tsy feno (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, na ANDROID_KEYSTORE_ALIAS)."
+            exit 1
+          fi
+
       # 1. Avadika ho rakitra .jks ny Keystore avy amin'ny Secrets
       - name: Decode Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           mkdir -p android/app
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/upload-keystore.jks
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
 
       # 2. Amboarina ny key.properties ao amin'ny lahatahiry android/ (hovakin'ny build.gradle.kts)
       - name: Create key.properties
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
         run: |
-          echo "storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.ANDROID_KEYSTORE_ALIAS }}" >> android/key.properties
-          echo "storeFile=upload-keystore.jks" >> android/key.properties
+          cat <<EOF > android/key.properties
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyPassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEYSTORE_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
 
       # 3. Maka ireo packages/dependencies ilaina
       - name: Install dependencies
         run: flutter pub get
 
-      # 4. Manao Build ny Production Signed APK
+      # 4. Manao Build ny Production Signed APK (miaraka amin'ny backoff raha misy 429)
       - name: Build Signed APK
-        run: |
-          flutter build apk --release \
-            --android-skip-build-dependency-validation \
-            --dart-define=KEYSTORE_FILE=upload-keystore.jks \
-            --dart-define=KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }} \
-            --dart-define=KEY_ALIAS=${{ secrets.ANDROID_KEYSTORE_ALIAS }} \
-            --dart-define=KEY_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        run: |
+          set -euo pipefail
+          delays=(15 30 60 90)
+          attempt=0
+          max_retries=${#delays[@]}
+
+          while true; do
+            set +e
+            flutter build apk --release \
+              --android-skip-build-dependency-validation \
+              --dart-define=KEYSTORE_FILE=upload-keystore.jks \
+              --dart-define=KEYSTORE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD}" \
+              --dart-define=KEY_ALIAS="${ANDROID_KEYSTORE_ALIAS}" \
+              --dart-define=KEY_PASSWORD="${ANDROID_KEY_PASSWORD}" 2>&1 | tee /tmp/flutter_build.log
+            code=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$code" -eq 0 ]; then
+              break
+            fi
+
+            if grep -qE "429|Too Many Requests" /tmp/flutter_build.log && [ "$attempt" -lt "$max_retries" ]; then
+              sleep_sec=${delays[$attempt]}
+              attempt=$((attempt + 1))
+              echo "Nahazo 429 avy amin'ny repository. Hamerina andrana (${attempt}/${max_retries}) ao anatin'ny ${sleep_sec}s..."
+              sleep "$sleep_sec"
+            else
+              exit "$code"
+            fi
+          done
 
       # 5. Ampidirina ao amin'ny GitHub Artifacts ny APK rehefa vita ny build
       - name: Upload Signed APK Artifact
